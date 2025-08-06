@@ -1,0 +1,205 @@
+import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import { UserAuthProvider } from './providers/UserAuthProvider'; // à ajouter si tu as ce provider
+import { useUserAuth } from './hooks/useUserAuth';               // idem
+import AdminNavbar from './components/AdminNavbar';
+import LivreurNavbar from './components/LivreurNavbar';
+import Dashboard from './pages/Dashboard';
+import Abonnements from './pages/Abonnements';
+import Commandes from './pages/Commandes';
+import Clients from './pages/Clients';
+import MenusPage from './pages/MenusPage';
+import Stocks from './pages/Stocks';
+import Livraisons from './pages/Livraisons';
+import Facturation from './pages/Facturation';
+import KitchenManagement from './pages/KitchenManagement';
+import Ingredients from './pages/Ingredients';
+import Statistics from './pages/Statistics';
+import Settings from './pages/Settings';
+import AbonnementsPage from './pages/Abonnements';
+import Overview from './components/Overview';
+import HistoriqueCommandes from './pages/historique_commandes';
+import BonsCommandePage from './pages/BonsCommande';
+import Login from './pages/Login';
+import Unauthorized from './pages/Unauthorized';
+import LivreurDashboard from './pages/LivreurDashboard';
+import ItinerairePage from './pages/ItinerairePage';
+import GestionTrajets from './pages/GestionTrajets';
+import ItineraireAdminPage from './pages/ItineraireAdminPage';
+import 'bootstrap/dist/css/bootstrap.min.css';
+import IngredientsPage from './pages/IngredientsPage';
+
+const roleMap = {
+  1: 'ADMIN',
+  2: 'CUISINIER',
+  4: 'LIVREUR',
+};
+
+
+// Component to protect routes based on authentication and roles
+const RoleProtectedRoute = ({ children, allowedRoles }) => {
+  const { isLoggedIn, user } = useUserAuth();
+  const userRole = user ? roleMap[user.roleId] : null;
+  if (!isLoggedIn) {
+    return <Navigate to="/admin/login" replace />;
+  }
+  if (!allowedRoles || !allowedRoles.includes(userRole)) {
+    return <Navigate to="/unauthorized" replace />;
+  }
+  return children;
+};
+
+// Layout principal avec Navbar et un espace pour sous-routes
+const MainLayout = ({children}) => {
+
+  return (
+    <>
+      <main>
+        {children}
+      </main>
+    </>
+  );
+};
+
+function App() {
+  return (
+    <Router>
+      <UserAuthProvider>
+        <Routes>
+          {/* Routes publiques */}
+          <Route path="/admin/login" element={<Login />} />
+          <Route path="/unauthorized" element={<Unauthorized />} />
+
+          {/* Redirection racine */}
+          <Route path="/" element={<RootRedirect />} />
+
+          {/* Routes admin + chef cuisinier */}
+          <Route 
+            path="/admin/dashboard" 
+            element={
+              <RoleProtectedRoute allowedRoles={['ADMIN']}>
+                <MainLayout>
+                    <Dashboard/>
+                  </MainLayout>
+              </RoleProtectedRoute>
+            }
+          >
+            {/* Sous-routes Dashboard */}
+            <Route index element={<Navigate to="overview" replace />} />
+            <Route path="overview" element={<Overview />} />
+            <Route path="commandes" element={<Commandes />} />
+            <Route path="gestion-cuisine" element={<KitchenManagement />} />
+            <Route path="statistiques" element={<Statistics />} />
+            <Route path="historique" element={<HistoriqueCommandes />} />
+            <Route path="parametres" element={<Settings />} />
+            <Route path="abonnements" element={<AbonnementsPage />} />
+            <Route path="bonscommande" element={<BonsCommandePage />} />
+            <Route path="gestion-trajets" element={<GestionTrajets />} />
+            <Route path="calcul-itineraire" element={<ItineraireAdminPage />} />
+            <Route path="ingredients" element={<IngredientsPage/>} />
+          
+          </Route>
+
+          {/* Routes Admin uniquement */}
+          <Route 
+            path="/admin/clients" 
+            element={
+              <RoleProtectedRoute allowedRoles={['ADMIN']}>
+                <MainLayout>
+                  <Clients />
+                </MainLayout>
+              </RoleProtectedRoute>
+            }
+          />
+          <Route 
+            path="/admin/stocks" 
+            element={
+              <RoleProtectedRoute allowedRoles={['ADMIN']}>
+                <MainLayout>
+                  <Stocks />
+                </MainLayout>
+              </RoleProtectedRoute>
+            }
+          />
+          <Route 
+            path="/admin/livraisons" 
+            element={
+              <RoleProtectedRoute allowedRoles={['ADMIN']}>
+                <MainLayout>
+                  <Livraisons />
+                </MainLayout>
+              </RoleProtectedRoute>
+            }
+          />
+          <Route 
+            path="/admin/facturation" 
+            element={
+              <RoleProtectedRoute allowedRoles={['ADMIN']}>
+                <MainLayout>
+                  <Facturation />
+                </MainLayout>
+              </RoleProtectedRoute>
+            }
+          />
+          
+          {/* Route livreur */}
+          <Route 
+            path="/admin/livreur/dashboard" 
+            element={
+              <RoleProtectedRoute allowedRoles={['LIVREUR']}>
+                <MainLayout>
+                    <ItinerairePage />
+                </MainLayout>
+              </RoleProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/livreur/itineraire"
+            element={
+              <RoleProtectedRoute allowedRoles={['LIVREUR']}>
+                <MainLayout>
+                  <ItinerairePage />
+                </MainLayout>
+              </RoleProtectedRoute>
+            }
+          />
+          {/* Routes exclusivement pour chef cuisinier */}
+          <Route 
+            path="/admin/chef"
+            element={
+              <RoleProtectedRoute allowedRoles={['CUISINIER']}>
+                <MainLayout>
+                  <Dashboard />
+                </MainLayout>
+              </RoleProtectedRoute>
+            }
+          >
+            <Route index element={<Navigate to="menus" replace />} />
+            <Route path="commandes" element={<Commandes />} />
+            <Route path="menus" element={<MenusPage />} />
+          </Route>
+
+        </Routes>
+      </UserAuthProvider>
+    </Router>
+  );
+}
+
+// Redirect après login selon rôle
+const RootRedirect = () => {
+  const { user } = useUserAuth();
+  if (user) {
+    switch (roleMap[user.roleId]) {
+      case 'ADMIN':
+        return <Navigate to="/admin/dashboard" replace />;
+      case 'CUISINIER':
+        return <Navigate to="/admin/chef" replace />;
+      case 'LIVREUR':
+        return <Navigate to="/admin/livreur/dashboard" replace />;
+      default:
+        return <Navigate to="/admin/login" replace />;
+    }
+  }
+  return <Navigate to="/admin/login" replace />;
+};
+
+export default App;
