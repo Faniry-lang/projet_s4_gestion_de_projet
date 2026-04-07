@@ -10,6 +10,13 @@ import {
   FaClipboardList
 } from 'react-icons/fa';
 
+const toArray = (payload) => {
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload?.data)) return payload.data;
+  if (Array.isArray(payload?.items)) return payload.items;
+  return [];
+};
+
 const HistoriqueCommandes = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -19,7 +26,7 @@ const HistoriqueCommandes = () => {
     const fetchData = async () => {
       try {
         const res = await axios.get(api('admin/commandes/historique'));
-        setData(res.data);
+        setData(toArray(res.data));
       } catch (err) {
         console.error('Erreur détaillée:', err);
         if (err.code === 'ERR_NETWORK') {

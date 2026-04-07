@@ -2,6 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { Modal, Button, Form, Row, Col, InputGroup } from 'react-bootstrap';
 import api from '../const/api';
 
+const toArray = (payload) => {
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload?.data)) return payload.data;
+  if (Array.isArray(payload?.items)) return payload.items;
+  return [];
+};
+
 const MenusPage = () => {
   const [menus, setMenus] = useState([]);
   const [ingredients, setIngredients] = useState([]);
@@ -20,13 +27,13 @@ const MenusPage = () => {
   const fetchMenus = async () => {
     const res = await fetch(api('chef-cuisinier/menus'));
     const data = await res.json();
-    setMenus(data);
+    setMenus(toArray(data));
   };
 
   const fetchIngredients = async () => {
     const res = await fetch(api('chef-cuisinier/ingredients')); 
     const data = await res.json();
-    setIngredients(data);
+    setIngredients(toArray(data));
   };
 
   const handleToggleIngredient = ing => {

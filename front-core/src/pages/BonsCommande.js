@@ -19,6 +19,13 @@ import {
   Alert,
 } from 'react-bootstrap';
 
+const toArray = (payload) => {
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload?.data)) return payload.data;
+  if (Array.isArray(payload?.items)) return payload.items;
+  return [];
+};
+
 function BonsCommandePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -42,7 +49,7 @@ function BonsCommandePage() {
     setLoading(true);
     try {
       const res = await axios.get(api('admin/bons-commande'));
-      setBonsHistory(res.data);
+      setBonsHistory(toArray(res.data));
     } catch {
       setError('Erreur lors du chargement de l’historique');
     } finally {
@@ -59,7 +66,7 @@ function BonsCommandePage() {
         dateDebut: filterDateDebut || undefined,
         dateFin: filterDateFin || undefined,
       });
-      setBonsHistory(res.data);
+      setBonsHistory(toArray(res.data));
     } catch {
       setError('Erreur lors de l’application des filtres');
     } finally {
@@ -71,7 +78,7 @@ function BonsCommandePage() {
     setLoading(true);
     try {
       const res = await axios.get(api('admin/bons-commande/non-valides'));
-      setBonsPending(res.data);
+      setBonsPending(toArray(res.data));
     } catch {
       setError('Erreur lors du chargement des bons à valider');
     } finally {
@@ -420,7 +427,7 @@ const exportPDF = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {selected.selectionsHebdomadaires.map(sel => (
+                  {toArray(selected?.selectionsHebdomadaires).map(sel => (
                     <tr key={sel.id}>
                       <td>{['Lun','Mar','Mer','Jeu','Ven'][sel.jourSemaine - 1]}</td>
                       <td>{sel.menu?.nom}</td>

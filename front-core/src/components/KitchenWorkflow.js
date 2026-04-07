@@ -3,8 +3,6 @@ import axios from 'axios';
 import api from '../const/api';
 import { ChefHat, Clock, CheckCircle, Truck } from 'lucide-react';
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:3000';
-
 const toStatutsArray = (payload) => {
   if (Array.isArray(payload)) {
     return payload;
@@ -31,7 +29,7 @@ const KitchenWorkflow = () => {
       setLoading(true);
       setError(null);
       try {
-        const res = await axios.get(`${API_BASE_URL}${api('admin/commandes/statuts')}`);
+        const res = await axios.get(api('admin/commandes/statuts'));
         setStatuts(toStatutsArray(res.data));
       } catch (err) {
         setError('Erreur de chargement du workflow');

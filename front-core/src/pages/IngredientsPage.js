@@ -10,6 +10,13 @@ import {
 } from 'react-icons/fa';
 import api from '../const/api';
 
+const toArray = (payload) => {
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload?.data)) return payload.data;
+  if (Array.isArray(payload?.items)) return payload.items;
+  return [];
+};
+
 const IngredientsPage = () => {
   const [ingredients, setIngredients] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -28,7 +35,7 @@ const IngredientsPage = () => {
   const fetchIngredients = async () => {
     try {
       const res = await axios.get(api('admin/ingredients'));
-      setIngredients(res.data);
+      setIngredients(toArray(res.data));
     } catch (err) {
       console.error(err);
       setError('Erreur lors du chargement des ingrédients');

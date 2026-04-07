@@ -97,6 +97,13 @@ const navLinkStyle = {
   },
 };
 
+const toArray = (payload) => {
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload?.data)) return payload.data;
+  if (Array.isArray(payload?.items)) return payload.items;
+  return [];
+};
+
 function AbonnementsPage() {
   // États pour abonnements "clients"
   const [abonnements, setAbonnements] = useState([]);
@@ -124,7 +131,7 @@ function AbonnementsPage() {
     try {
       setLoadingAbonnements(true);
       const res = await axios.get(api('admin/abonnements'));
-      setAbonnements(res.data);
+      setAbonnements(toArray(res.data));
       setErrorAbonnements(null);
     } catch (err) {
       setErrorAbonnements("Erreur lors du chargement des abonnements.");
@@ -157,7 +164,7 @@ function AbonnementsPage() {
   // --- Fonctions pour types d'abonnements ---
   const fetchTypes = async () => {
     const res = await axios.get(api('admin/types-abonnement'));
-    setTypesAbonnement(res.data);
+    setTypesAbonnement(toArray(res.data));
   };
 
   const openTypeDetail = async (type) => {
@@ -169,8 +176,8 @@ function AbonnementsPage() {
       axios.get(api(`admin/types-abonnement/${type.id}/accompagnements`)),
     ]);
 
-    setMenus(menusRes.data);
-    setAccompagnements(accRes.data);
+    setMenus(toArray(menusRes.data));
+    setAccompagnements(toArray(accRes.data));
     setShowTypeModal(true);
   };
 

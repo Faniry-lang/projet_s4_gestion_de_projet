@@ -15,9 +15,6 @@ import {
   Legend,
 } from 'chart.js';
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:3000';
-const apiUrl = (path) => `${API_BASE_URL}${api(path)}`;
-
 const toStatutsArray = (payload) => {
   if (Array.isArray(payload)) {
     return payload;
@@ -65,7 +62,7 @@ function Statistics() {
           d.setDate(now.getDate() - i);
           const dateStr = d.toISOString().slice(0, 10);
           caLabelsTmp.push(dateStr);
-          const res = await axios.get(apiUrl('admin/stats/chiffres-affaire/journalier'), {
+          const res = await axios.get(api('admin/stats/chiffres-affaire/journalier'), {
             params: { date: dateStr },
           });
           const ca =
@@ -76,7 +73,7 @@ function Statistics() {
         setCaLabels(caLabelsTmp);
         setCaData(caDataTmp);
 
-        const resStatuts = await axios.get(apiUrl('admin/commandes/statuts'));
+        const resStatuts = await axios.get(api('admin/commandes/statuts'));
         setStatuts(toStatutsArray(resStatuts.data));
       } catch (err) {
         setError('Erreur de chargement des statistiques');

@@ -2,6 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { Modal, Button, Tabs, Tab, Table, Form, InputGroup } from 'react-bootstrap';
 import api from '../const/api';
 
+const toArray = (payload) => {
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload?.data)) return payload.data;
+  if (Array.isArray(payload?.items)) return payload.items;
+  return [];
+};
+
 const Commandes = () => {
   const [commandes, setCommandes] = useState([]);
   const [filteredCommandes, setFilteredCommandes] = useState([]);
@@ -17,7 +24,7 @@ const Commandes = () => {
     try {
       const res = await fetch(api('chef-cuisinier/commandes/all'));
       const data = await res.json();
-      setHistorique(data);
+      setHistorique(toArray(data));
     } catch (err) {
       console.error(err);
     }
@@ -27,8 +34,9 @@ const Commandes = () => {
     try {
       const res = await fetch(api('chef-cuisinier/commandes/today'));
       const data = await res.json();  
-      setCommandes(data);
-      setFilteredCommandes(data);
+      const list = toArray(data);
+      setCommandes(list);
+      setFilteredCommandes(list);
     } catch (err) {
       console.error(err);
     }
