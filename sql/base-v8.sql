@@ -1162,7 +1162,7 @@ LEFT JOIN utilisateurs u ON ce.livreur_id = u.id;
 
 
 INSERT INTO utilisateurs (nom, prenom, email, telephone, mot_de_passe, role_id, actif) VALUES 
-('Tsitohaina', 'Berthin', 'tb@gmail.com', '0389277756', 'admin', 1, true),
-('Rakotorabe', 'Antoine', 'antoine@gmail.com', '0389277756', 'chef', 2, true);
+('Tsitohaina', 'Berthin', 'admin@gmail.com', '0389277756', 'admin', 1, true),
+('Rakotorabe', 'Antoine', 'chef@gmail.com', '0389277756', 'chef', 2, true);
 
 

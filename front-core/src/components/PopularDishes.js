@@ -3,6 +3,24 @@ import axios from 'axios';
 import api from '../const/api';
 import { ShoppingCart } from 'lucide-react';
 
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:3000';
+
+const toDishesArray = (payload) => {
+  if (Array.isArray(payload)) {
+    return payload;
+  }
+
+  if (Array.isArray(payload?.data)) {
+    return payload.data;
+  }
+
+  if (Array.isArray(payload?.items)) {
+    return payload.items;
+  }
+
+  return [];
+};
+
 const PopularDishes = () => {
   const [dishes, setDishes] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -13,8 +31,8 @@ const PopularDishes = () => {
       setLoading(true);
       setError(null);
       try {
-        const res = await axios.get(api('admin/stats/top/menus'));
-        setDishes(res.data);
+        const res = await axios.get(`${API_BASE_URL}${api('admin/stats/top/menus')}`);
+        setDishes(toDishesArray(res.data));
       } catch (err) {
         setError('Erreur de chargement des plats populaires');
       } finally {
@@ -35,11 +53,12 @@ const PopularDishes = () => {
         {error && <div style={{ color: 'red' }}>{error}</div>}
         {!loading && !error && dishes.length === 0 && <div>Aucun plat populaire</div>}
         {!loading && !error && dishes.map((dish, index) => {
-          console.log(`${api("uploads/menus/")+dish.photoUrl}`);
+          const photoPath = dish.photoUrl || dish.photo_url;
+          const photoUrl = photoPath ? `${API_BASE_URL}/uploads/menus/${photoPath}` : '/placeholder.jpg';
           return (
             <div key={index} className="dish-item">
               <img
-                src={`${api("uploads/menus/")+dish.photoUrl}`}
+                src={photoUrl}
                 alt={dish.nom}
                 className="dish-image"
               />
