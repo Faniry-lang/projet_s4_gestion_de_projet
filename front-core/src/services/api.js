@@ -1,7 +1,9 @@
 import axios from 'axios';
 
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:3000';
+
 const api = axios.create({
-  baseURL: 'http://localhost:3000', // Changed to root
+  baseURL: API_BASE_URL,
 });
 
 // Add a request interceptor to include the token for user authentication

@@ -2,17 +2,19 @@ import { useState, useEffect } from 'react';
 import { Container, Table, Button } from 'react-bootstrap';
 import axios from 'axios';
 
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:3000';
+
 function Stocks() {
   const [stocks, setStocks] = useState([]);
 
   useEffect(() => {
-    axios.get('http://localhost:3000/api/stocks')
+    axios.get(`${API_BASE_URL}/api/stocks`)
       .then(response => setStocks(response.data))
       .catch(error => console.error('Erreur lors de la récupération des stocks:', error));
   }, []);
 
   const handleValidate = (stockId) => {
-    axios.put(`http://localhost:3000/api/stocks/${stockId}/validate`)
+    axios.put(`${API_BASE_URL}/api/stocks/${stockId}/validate`)
       .then(() => {
         setStocks(stocks.map(stock =>
           stock.id === stockId ? { ...stock, validated: true } : stock

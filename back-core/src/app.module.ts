@@ -56,8 +56,9 @@ import { UserAuthModule } from './user-auth/user-auth.module';
     ConfigModule.forRoot({ isGlobal: true }), 
     TypeOrmModule.forRoot({
       type: 'postgres',
+      url: process.env.DATABASE_URL || undefined,
       host: process.env.DATABASE_HOST,
-      port: +process.env.DATABASE_PORT,
+      port: process.env.DATABASE_PORT ? +process.env.DATABASE_PORT : undefined,
       username: process.env.DATABASE_USERNAME,
       password: process.env.DATABASE_PASSWORD,
       database: process.env.DATABASE_DATABASE,
@@ -103,7 +104,7 @@ import { UserAuthModule } from './user-auth/user-auth.module';
         Utilisateurs,                                                                                                                                                                    
         ZonesLivraison,                                                                                                                                                             
       ],
-      synchronize: false,       
+      synchronize: process.env.TYPEORM_SYNCHRONIZE === 'true',
     }),
 
     AdminModule,

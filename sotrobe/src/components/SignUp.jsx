@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import foodImg from '../assets/food-bg.jpg';
 import { useNavigate } from 'react-router-dom';
+import { serverUrl } from '../const/base';
 
 const SignUp = () => {
     const [count, setCount] = useState(0); // 0 for Step 1, 1 for Step 2, 2 for Success Popup
@@ -87,7 +88,7 @@ const SignUp = () => {
                 zoneLivraisonId: 1 
             };
 
-            const response = await fetch('http://localhost:3000/client/register', { // !! Replace with your NestJS backend URL !!
+            const response = await fetch(`${serverUrl}/client/register`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

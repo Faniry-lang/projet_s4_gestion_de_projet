@@ -1,0 +1,49 @@
+services:
+  - type: web
+    name: projet-s4-back-core
+    runtime: docker
+    rootDir: back-core
+    dockerfilePath: ./Dockerfile
+    plan: free
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TYPEORM_SYNCHRONIZE
+        value: "false"
+      - key: JWT_SECRET
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_HOST
+        sync: false
+      - key: DATABASE_PORT
+        sync: false
+      - key: DATABASE_USERNAME
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
+      - key: DATABASE_DATABASE
+        sync: false
+
+  - type: web
+    name: projet-s4-front-core
+    runtime: docker
+    rootDir: front-core
+    dockerfilePath: ./Dockerfile
+    plan: free
+    autoDeploy: true
+    envVars:
+      - key: REACT_APP_API_URL
+        sync: false
+
+  - type: web
+    name: projet-s4-sotrobe
+    runtime: docker
+    rootDir: sotrobe
+    dockerfilePath: ./Dockerfile
+    plan: free
+    autoDeploy: true
+    envVars:
+      - key: VITE_API_URL
+        sync: false
