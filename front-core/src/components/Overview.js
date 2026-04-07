@@ -6,6 +6,9 @@ import StatsCard from './StatsCard';
 import PopularDishes from './PopularDishes';
 import KitchenWorkflow from './KitchenWorkflow';
 
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:3000';
+const apiUrl = (path) => `${API_BASE_URL}${api(path)}`;
+
 const Overview = () => {
   const [caMensuel, setCaMensuel] = useState(null);
   const [caAnnuel, setCaAnnuel] = useState(null);
@@ -32,10 +35,10 @@ const Overview = () => {
       const dateDebutAnnee = new Date(now.getFullYear(), 0, 1);
 
       const [resMois, resAnnee] = await Promise.all([
-        axios.get(api('admin/stats/chiffres-affaire'), {
+        axios.get(apiUrl('admin/stats/chiffres-affaire'), {
           params: { dateDebut: dateDebutMois.toISOString(), dateFin }
         }),
-        axios.get(api('admin/stats/chiffres-affaire'), {
+        axios.get(apiUrl('admin/stats/chiffres-affaire'), {
           params: { dateDebut: dateDebutAnnee.toISOString(), dateFin }
         })
       ]);
@@ -53,7 +56,7 @@ const Overview = () => {
     setLoadingCmd(true);
     setErrorCmd(null);
     try {
-      const res = await axios.get(api('admin/commandes/en-cours/nb'));
+      const res = await axios.get(apiUrl('admin/commandes/en-cours/nb'));
       setNbCommandesEnCours(res.data.nombre_commande_en_cours || 0);
     } catch (err) {
       setErrorCmd('Erreur de chargement des commandes en cours');
@@ -74,7 +77,7 @@ const Overview = () => {
     try {
       const today = new Date();
       const dateStr = today.toISOString().slice(0, 10); // YYYY-MM-DD
-      const res = await axios.get(api('admin/stats/chiffres-affaire/journalier'), {
+      const res = await axios.get(apiUrl('admin/stats/chiffres-affaire/journalier'), {
         params: { date: dateStr }
       });
       setCaJournalier(res.data);

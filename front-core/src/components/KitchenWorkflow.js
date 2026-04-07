@@ -3,6 +3,24 @@ import axios from 'axios';
 import api from '../const/api';
 import { ChefHat, Clock, CheckCircle, Truck } from 'lucide-react';
 
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:3000';
+
+const toStatutsArray = (payload) => {
+  if (Array.isArray(payload)) {
+    return payload;
+  }
+
+  if (Array.isArray(payload?.data)) {
+    return payload.data;
+  }
+
+  if (Array.isArray(payload?.items)) {
+    return payload.items;
+  }
+
+  return [];
+};
+
 const KitchenWorkflow = () => {
   const [statuts, setStatuts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -13,8 +31,8 @@ const KitchenWorkflow = () => {
       setLoading(true);
       setError(null);
       try {
-        const res = await axios.get(api('admin/commandes/statuts'));
-        setStatuts(res.data);
+        const res = await axios.get(`${API_BASE_URL}${api('admin/commandes/statuts')}`);
+        setStatuts(toStatutsArray(res.data));
       } catch (err) {
         setError('Erreur de chargement du workflow');
       } finally {
@@ -25,9 +43,11 @@ const KitchenWorkflow = () => {
   }, []);
 
   // Filtrage des statuts
-  const enPreparation = statuts.find(s => s.statut === 'EN_PREPARATION');
-  const prete = statuts.find(s => s.statut === 'PRETE');
-  const livree = statuts.find(s => s.statut === 'LIVREE');
+  const enPreparation = statuts.find((s) => s.statut === 'EN_PREPARATION');
+  const prete = statuts.find((s) => s.statut === 'PRETE');
+  const livree = statuts.find((s) => s.statut === 'LIVREE');
+
+  const getTotal = (entry) => Number(entry?.totalCommandes ?? entry?.total_commandes ?? 0);
 
   return (
     <div className="space-y-6">
@@ -52,10 +72,10 @@ const KitchenWorkflow = () => {
             </div>
             <div className="flex items-end justify-between">
               <span className="text-3xl font-bold text-gray-900">
-                {enPreparation?.totalCommandes || 0}
+                {getTotal(enPreparation)}
               </span>
               <span className="text-sm text-amber-600 bg-amber-100 px-2 py-1 rounded-full">
-                {enPreparation?.totalCommandes || 0} commandes
+                {getTotal(enPreparation)} commandes
               </span>
             </div>
           </div>
@@ -70,7 +90,7 @@ const KitchenWorkflow = () => {
             </div>
             <div className="flex items-end justify-between">
               <span className="text-3xl font-bold text-gray-900">
-                {prete?.totalCommandes || 0}
+                {getTotal(prete)}
               </span>
               <span className="text-sm text-green-600 bg-green-100 px-2 py-1 rounded-full">
                 En attente de livraison
@@ -88,7 +108,7 @@ const KitchenWorkflow = () => {
             </div>
             <div className="flex items-end justify-between">
               <span className="text-3xl font-bold text-gray-900">
-                {livree?.totalCommandes || 0}
+                {getTotal(livree)}
               </span>
               <span className="text-sm text-blue-600 bg-blue-100 px-2 py-1 rounded-full">
                 Aujourd'hui
